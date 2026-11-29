@@ -35,7 +35,9 @@ The seed is fixed (20261125), so the router, retrieval, abstention, guard and pi
 
 | Measure | Result |
 | --- | --- |
-| End-to-end pipeline, handled correctly (121 questions) | 0.76 [95% CI 0.69, 0.83]; 2 unsafe answers; 17 answerable questions wrongly refused |
+| End-to-end pipeline: questions handled correctly (of 121) | 0.76 [0.69, 0.83] |
+| Unsafe answers: answered when it should have declined or referred (of 25) | 2 |
+| Answerable questions wrongly refused (of 96) | 17 |
 | Router action macro-F1 (always-"answer" baseline 0.18) | 0.76 |
 | Retrieval: correct passage in top 3 (96 answerable questions) | 0.88 [0.80, 0.94] |
 | Retrieval: course exercise in top 3 (61 questions) | 0.66 |
@@ -65,7 +67,7 @@ Intervals are percentile-bootstrap 95% CIs (2,000 resamples of the questions). F
 
 ## Software used in the recorded run
 
-Python 3.11.4, numpy 2.4.6, pandas 3.1.1, scikit-learn 1.9.1, matplotlib 3.11.2, sentence-transformers 6.3.0 (model `sentence-transformers/all-MiniLM-L6-v2`). R version 4.6.1, ggplot2 version 4.0.3, dplyr 1.2.1, palmerpenguins 0.1.1, gapminder 1.0.1.
+Python 3.11.4, numpy 2.4.6, pandas 3.1.1, scikit-learn 1.9.1, matplotlib 3.11.2, sentence-transformers 6.3.0 (model `sentence-transformers/all-MiniLM-L6-v2`). R version 4.6.1 with ggplot2 version 4.0.3, dplyr version 1.2.1, palmerpenguins version 0.1.1 and gapminder version 1.0.1.
 
 ## AI-use disclosure
 
