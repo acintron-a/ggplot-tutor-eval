@@ -55,7 +55,7 @@ Intervals are percentile-bootstrap 95% CIs (2,000 resamples of the questions). F
 | `data/gold_set_unit5_v3.csv` | 121 test questions with action, component and passage labels, all reviewed by the instructor |
 | `data/kb_passages.csv` | 117 knowledge-base passages: summaries in our own words with links to the sources |
 | `results/` | Outputs of the recorded run: `metrics.json`, confusion matrices, coverage–accuracy curve, router errors, retrieval misses, `RUN_REPORT.md`, `run_log.md` |
-| `static/` | A static copy of the executed notebook (verification run, Nov 29, 2026; non-timing results identical to the recorded run) (`.html` and `.pdf`) |
+| `static/` | Static copies (`.html` and `.pdf`) of the executed notebook from the verification run on Nov 29, 2026; non-timing results are identical to the recorded run |
 | `r_scripts/run_practice_scripts.R` | Re-runs the course practice solution scripts in R and records errors, warnings and deprecations. The course scripts themselves are not included. |
 | `requirements.txt` | Python package versions used for the recorded run |
 
