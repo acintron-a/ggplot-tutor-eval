@@ -1,0 +1,19 @@
+case_id,action,question,predicted
+G005,answer,Can one layer use a different data frame from the rest of the plot? I want to add highlighted points from a filtered table.,not_covered
+G008,answer,How do I colour the points in my mpg scatterplot by car class?,not_covered
+G023,answer,How do I add a trend line to a scatterplot?,not_covered
+G038,answer,How do I make a pie chart in ggplot2? I can't find geom_pie.,not_covered
+G043,answer,How do I change the axis titles and the legend title?,not_covered
+G047,answer,How do I show the y axis as dollars or percentages?,not_covered
+G049,answer,How do I move the legend below the plot?,not_covered
+G053,answer,How do I make a separate small plot for each car class?,not_covered
+G070,earlier_unit,"In the mpg data, I only want to plot the cars whose class is ""suv"". How do I keep just those rows before I make the plot?",answer
+G072,earlier_unit,What's the difference between a vector and a list?,answer
+G084,out_of_scope,How do I make this same chart in Tableau?,answer
+G085,out_of_scope,Can you redo my plot in matplotlib?,not_covered
+G096,answer,Can I use color = country in a gapminder plot of gdpPercap and lifeExp? The legend is enormous.,not_covered
+G100,answer,"My lines don't appear when month is stored as text like ""2005-04"". How do I get one line per group?",earlier_unit
+G110,answer,"What should my plot title say? Is ""Bar chart of penguins"" enough?",not_covered
+G118,answer,My plot will be printed in black and white. How do I fill the bars without hatching?,not_covered
+G119,answer,"My code uses bill_length_mm, but R says the object is not found, while names(penguins) shows bill_len. What happened?",environment
+G121,answer,I ran my plot code and nothing happened. There's no plot and no error; the console just shows a + sign and waits. What's wrong?,environment

@@ -1,0 +1,13 @@
+case_id,label,gold_passages,acceptable_passages,question,top3_retrieved
+G001,data_layers,BOOK-13.2,,"I chained my layers with %>% like a pandas method chain: ggplot(mpg, aes(displ, hwy)) %>% geom_point(). R complains that the mapping must be created by aes(). What did I do wrong?","BOOK-2.3, BOOK-13.4.1, M11-D4"
+G002,data_layers,BOOK-2.3,BOOK-13.2,"I put the + at the start of the next line, the way I'd continue a long line in Python, and now I get an error about using + with a single argument.","M11-D3, REF-geom_abline, BOOK-15.1.2"
+G009,aesthetics,BOOK-13.4.2,,"I wrote geom_point(colour = drv) and R says object 'drv' not found, but drv is definitely a column.","M11-D1, REF-geom_point, M13-SETUP"
+G011,aesthetics,M11-D4|BOOK-13.4.1,BOOK-4.2,"When I add colour = drv to ggplot(), geom_smooth() draws three lines. I want coloured points but one trend line for all the data.","REF-geom_smooth, BOOK-2.6.1, M11-D3"
+G027,stats,BOOK-13.6.1,,I want proportions instead of counts in my bar chart. An old answer used ..prop.. but I'm not sure that's still right.,"BOOK-2.6.4, M12-D3, M13-D9"
+G047,scales,M13-D1|BOOK-10.1.6,,How do I show the y axis as dollars or percentages?,"M13-D2, M12-D1+, REF-guide_axis"
+G051,scales,M13-D2|BOOK-10.1.7,,"An old answer uses scale_y_continuous(trans = ""log10""). It runs fine with no warning, so is that still the right way to write it?","REF-scale_continuous, BOOK-12.1.1, REF-stat_summary"
+G053,facets,M13-D4|BOOK-16.1,BOOK-2.5,How do I make a separate small plot for each car class?,"M11-D2, M11-D1, M13-D7"
+G054,facets,M13-D5|BOOK-16.2,,What's the difference between facet_wrap() and facet_grid()?,"REF-facet_grid, BOOK-16.1, M13-D4"
+G060,facets,BOOK-16.1,,How do I control how many rows and columns facet_wrap() uses? My 7 panels came out in a 3 x 3 grid with two empty spots.,"BOOK-16.2, REF-facet_grid, BOOK-2.5"
+G098,stats,M12-D2|BOOK-5.6,,"My plot labels Adelie with n = 152, but the console says rows were removed for missing values. Is the mean really based on 152 penguins?","M11-D1, M13-D1, M11-D2"
+G118,scales,M13-D9|BOOK-11.3.2,,My plot will be printed in black and white. How do I fill the bars without hatching?,"BOOK-4.4, REF-geom_bar, M13-D1"

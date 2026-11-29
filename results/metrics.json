@@ -1,0 +1,247 @@
+{
+ "gold cases": 121,
+ "answerable": 96,
+ "router": [
+  {
+   "model": "TF-IDF + LR",
+   "setting": "A: silver -> gold",
+   "action_acc": 0.744,
+   "action_acc_CI": "[0.66, 0.82]",
+   "action_macroF1": 0.632,
+   "component_acc_acceptable": 0.49,
+   "component_acc_CI": "[0.40, 0.58]",
+   "component_acc_strict": 0.49
+  },
+  {
+   "model": "TF-IDF + LR",
+   "setting": "B: 5-fold CV on gold",
+   "action_acc": 0.81,
+   "action_acc_CI": "[0.74, 0.88]",
+   "action_macroF1": 0.259,
+   "component_acc_acceptable": 0.385,
+   "component_acc_CI": "[0.29, 0.48]",
+   "component_acc_strict": 0.385
+  },
+  {
+   "model": "Embeddings + LR",
+   "setting": "A: silver -> gold",
+   "action_acc": 0.851,
+   "action_acc_CI": "[0.79, 0.91]",
+   "action_macroF1": 0.76,
+   "component_acc_acceptable": 0.594,
+   "component_acc_CI": "[0.50, 0.70]",
+   "component_acc_strict": 0.594
+  },
+  {
+   "model": "Embeddings + LR",
+   "setting": "B: 5-fold CV on gold",
+   "action_acc": 0.851,
+   "action_acc_CI": "[0.79, 0.91]",
+   "action_macroF1": 0.622,
+   "component_acc_acceptable": 0.458,
+   "component_acc_CI": "[0.36, 0.55]",
+   "component_acc_strict": 0.448
+  },
+  {
+   "model": "Baseline: always 'answer' / 'scales'",
+   "setting": "no training",
+   "action_acc": 0.793,
+   "action_acc_CI": "",
+   "action_macroF1": 0.177,
+   "component_acc_acceptable": 0.198,
+   "component_acc_CI": "",
+   "component_acc_strict": 0.198
+  }
+ ],
+ "retrieval": [
+  {
+   "method": "BM25",
+   "recall_at_1": 0.604,
+   "recall_at_3": 0.792,
+   "recall_at_3_CI": "[0.71, 0.88]",
+   "recall_at_5": 0.844,
+   "MRR": 0.718,
+   "primary_gold_at_3": 0.74,
+   "course_hit_at_3": 0.656,
+   "n_course": 61,
+   "median_ms": 0.628,
+   "p95_ms": 1.516
+  },
+  {
+   "method": "TF-IDF",
+   "recall_at_1": 0.552,
+   "recall_at_3": 0.792,
+   "recall_at_3_CI": "[0.71, 0.86]",
+   "recall_at_5": 0.844,
+   "MRR": 0.684,
+   "primary_gold_at_3": 0.729,
+   "course_hit_at_3": 0.557,
+   "n_course": 61,
+   "median_ms": 0.638,
+   "p95_ms": 0.769
+  },
+  {
+   "method": "Embeddings",
+   "recall_at_1": 0.698,
+   "recall_at_3": 0.865,
+   "recall_at_3_CI": "[0.79, 0.93]",
+   "recall_at_5": 0.917,
+   "MRR": 0.791,
+   "primary_gold_at_3": 0.792,
+   "course_hit_at_3": 0.492,
+   "n_course": 61,
+   "median_ms": 0.105,
+   "p95_ms": 0.135
+  },
+  {
+   "method": "Hybrid",
+   "recall_at_1": 0.708,
+   "recall_at_3": 0.875,
+   "recall_at_3_CI": "[0.80, 0.94]",
+   "recall_at_5": 0.927,
+   "MRR": 0.802,
+   "primary_gold_at_3": 0.823,
+   "course_hit_at_3": 0.656,
+   "n_course": 61,
+   "median_ms": 0.716,
+   "p95_ms": 1.28
+  }
+ ],
+ "latency_with_encoding": [
+  {
+   "method": "Embeddings",
+   "n_queries": 121,
+   "median_ms": 12.267,
+   "p95_ms": 117.42
+  },
+  {
+   "method": "Hybrid",
+   "n_queries": 121,
+   "median_ms": 13.052,
+   "p95_ms": 15.053
+  }
+ ],
+ "abstention": [
+  {
+   "method": "BM25",
+   "AUROC_answerable_vs_not": 0.855,
+   "accuracy_at_90%_coverage": 0.679,
+   "accuracy_at_80%_coverage": 0.732,
+   "accuracy_at_70%_coverage": 0.8,
+   "accuracy_if_always_answer": 0.628
+  },
+  {
+   "method": "TF-IDF",
+   "AUROC_answerable_vs_not": 0.755,
+   "accuracy_at_90%_coverage": 0.679,
+   "accuracy_at_80%_coverage": 0.742,
+   "accuracy_at_70%_coverage": 0.788,
+   "accuracy_if_always_answer": 0.628
+  },
+  {
+   "method": "Embeddings",
+   "AUROC_answerable_vs_not": 0.898,
+   "accuracy_at_90%_coverage": 0.752,
+   "accuracy_at_80%_coverage": 0.804,
+   "accuracy_at_70%_coverage": 0.847,
+   "accuracy_if_always_answer": 0.686
+  },
+  {
+   "method": "Hybrid",
+   "AUROC_answerable_vs_not": 0.744,
+   "accuracy_at_90%_coverage": 0.743,
+   "accuracy_at_80%_coverage": 0.794,
+   "accuracy_at_70%_coverage": 0.835,
+   "accuracy_if_always_answer": 0.694
+  }
+ ],
+ "guard": {
+  "out_of_scope_flagged": 5,
+  "out_of_scope_total": 8,
+  "false_alarms": 0
+ },
+ "pipeline": {
+  "router": "Embeddings + LR",
+  "retriever": "Hybrid",
+  "support": "Embeddings",
+  "threshold": 0.3808,
+  "handled_correctly": 0.76,
+  "CI": "[0.69, 0.83]",
+  "final_action_accuracy": 0.826,
+  "unsafe_answers": 2,
+  "answerable_wrongly_refused": 17
+ },
+ "error_breakdown": {
+  "origin_group": [
+   {
+    "origin_group": "GP11 pattern (rewritten)",
+    "recall@3 (Hybrid)": 0.833,
+    "count": 6
+   },
+   {
+    "origin_group": "v1 AI-drafted (forum-style)",
+    "recall@3 (Hybrid)": 0.839,
+    "count": 62
+   },
+   {
+    "origin_group": "v2 course-specific",
+    "recall@3 (Hybrid)": 0.964,
+    "count": 28
+   }
+  ],
+  "ambiguous": [
+   {
+    "ambiguous": "N",
+    "recall@3 (Hybrid)": 0.868,
+    "count": 76
+   },
+   {
+    "ambiguous": "Y",
+    "recall@3 (Hybrid)": 0.9,
+    "count": 20
+   }
+  ],
+  "review_method": [
+   {
+    "review_method": "R output + plots",
+    "recall@3 (Hybrid)": 0.83,
+    "count": 53
+   },
+   {
+    "review_method": "instructor",
+    "recall@3 (Hybrid)": 0.93,
+    "count": 43
+   }
+  ],
+  "python_transfer": [
+   {
+    "python_transfer": "N",
+    "recall@3 (Hybrid)": 0.891,
+    "count": 92
+   },
+   {
+    "python_transfer": "Y",
+    "recall@3 (Hybrid)": 0.5,
+    "count": 4
+   }
+  ],
+  "deprecated_form": [
+   {
+    "deprecated_form": "N",
+    "recall@3 (Hybrid)": 0.89,
+    "count": 91
+   },
+   {
+    "deprecated_form": "Y",
+    "recall@3 (Hybrid)": 0.6,
+    "count": 5
+   }
+  ]
+ },
+ "environment": {
+  "python": "3.11.4",
+  "sklearn": "1.9.1",
+  "embeddings": true,
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2"
+ }
+}

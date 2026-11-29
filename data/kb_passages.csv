@@ -1,0 +1,1243 @@
+tier,passage_id,module,title,prepares,source,url,deprecated_note,text
+1,M11-D1,11,D1 · Explore a relationship,"GP11 A1, B1",Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-11/practice.html,,"# D1 · Explore a relationship 
+
+**Pattern:** two numeric columns on x and y; one categorical column mapped
+to color (and shape); a fixed `alpha` when points overlap.
+
+## Predict
+
+Bill length and bill depth: when one goes up, does the other go up or down?
+Will the answer change once each species gets its own color? Write your
+prediction before running anything.
+
+Look at the two plots below. Without color, the whole cloud tends to go
+**down**: longer bills look shallower. With color, **within each species**
+the points go **up**. The overall trend mixes three groups that sit in
+different places. Mapping the group to color reveals it.
+
+## Run
+
+[Figure] Scatter plot of bill depth against bill length with all penguins in one color, where the whole cloud slopes slightly downward, so longer bills look shallower.
+[Figure] Scatter plot of bill depth against bill length with species shown by color and shape, where Adelie, Chinstrap and Gentoo form three separate clusters and the points slope upward within each species.
+ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm)) +
+  geom_point()
+
+ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm,
+                     color = species, shape = species)) +
+  geom_point()
+
+## Investigate
+
+1. What does one point stand for? What does the warning in the console
+   say, and why?
+2. Why map species to **both** color and shape?
+3. You will set `alpha = 0.4` below. Why is alpha **set** (outside `aes()`)
+   and not mapped?
+
+1. One penguin. Rows with a missing bill length or depth have no position,
+   so `geom_point()` removes them and says so in the warning.
+2. Two cues for the same column: the plot still reads in grayscale and for
+   readers who do not see color differences (color is never the only cue).
+3. Transparency here is not information about each penguin; it is one
+   design choice for all points so overlaps show. One value for every mark
+   is a setting.
+
+## Modify
+
+Map **shape to island** and **set** the transparency of every point to 0.4.
+Predict first: how many legends will there be?
+
+ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm,
+                     color = species, shape = ___)) +
+  geom_point(alpha = ___)
+
+[Figure] Scatter plot of bill depth against bill length with semi-transparent points and two legends, color for species and shape for island, where all Gentoo are on Biscoe, all Chinstrap are on Dream and Adelie appear on all three islands.
+ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm,
+                     color = species, shape = island)) +
+  geom_point(alpha = 0.4)
+Two legends: one for color (species) and one for shape (island). Alpha has
+no legend because it is set, not mapped.
+
+## Make (choose one)
+
+- **Option A (Body size):** `flipper_length_mm` on x, `body_mass_g` on y,
+  color mapped to `sex`.
+- **Option B (Islands):** `body_mass_g` on x, `bill_depth_mm` on y, color
+  mapped to `island`, alpha set to 0.5.
+
+[Figure] Scatter plot of body mass against flipper length colored by sex, where mass rises with flipper length, males tend to sit above and to the right of females, and a few gray points mark penguins with no recorded sex.
+[Figure] Scatter plot of bill depth against body mass with semi-transparent points colored by island, where a heavy, shallow-billed group of Biscoe penguins sits at lower right, apart from a lighter, deeper-billed mix of all three islands at upper left.
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g,
+                     color = sex)) +
+  geom_point()
+
+ggplot(penguins, aes(x = body_mass_g, y = bill_depth_mm,
+                     color = island)) +
+  geom_point(alpha = 0.5)
+Option A shows a third color for `NA`: penguins whose sex was not recorded.
+That is real missing data; D4 Option B shows one way to drop those rows.
+
+## Pattern for Guided Project tasks A1 and B1
+
+Choose two **numeric** columns of your dataset for x and y. Map one
+**categorical** column (in Fairness Data: the outcome or a sensitive
+attribute) to color. Your datasets have thousands of rows, so **set** alpha.
+Write first: *each row of my data is one ___*."
+1,M11-D2,11,D2 · Amount per group,"GP11 A2, B2",Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-11/practice.html,,"# D2 · Amount per group 
+
+**Pattern:** make a small table with one row per group (`count()` or
+`summarise()`), then draw it with `geom_col()`.
+
+## Predict
+
+`penguins %>% count(island)` makes a table. How many rows will it have, and
+how many columns will the plot below have?
+
+Three rows (Biscoe, Dream, Torgersen), so three columns: one mark per row.
+
+## Run
+
+[Figure] Column chart of penguin counts per island, with Biscoe tallest at 168, Dream at 124 and Torgersen shortest at 52.
+island_counts <- penguins %>% count(island)
+island_counts
+ggplot(island_counts, aes(x = island, y = n)) +
+  geom_col()
+
+## Investigate
+
+1. True or false: `geom_col()` counts the rows for you.
+2. Run `penguins %>% count(sex)`. Why are there three rows? What will the
+   plot show for the third one?
+3. `geom_col()` draws *any* number you computed, not only counts. Which
+   function from Module 5 makes a table of means per group?
+
+1. False. `count()` did the counting; `geom_col()` draws the heights you
+   give it. (`geom_bar()` counts for you because it computes a statistic:
+   Module 12.)
+2. The third row is `NA`: penguins whose sex was not recorded. The plot
+   shows a column labeled NA. Missing values are data too.
+3. `group_by()` + `summarise()`.
+
+## Modify
+
+Draw the number of penguins measured in each year.
+
+year_counts <- penguins %>% count(___)
+ggplot(year_counts, aes(x = year, y = ___)) +
+  geom_col()
+
+[Figure] Column chart of penguins measured per year, rising slightly from 110 in 2007 to 114 in 2008 and 120 in 2009.
+year_counts <- penguins %>% count(year)
+ggplot(year_counts, aes(x = year, y = n)) +
+  geom_col()
+
+## Make (choose one)
+
+- **Option A (Sexes):** count penguins by `sex` and draw the counts.
+- **Option B (Means, not counts):** mean `body_mass_g` per species with
+  `group_by()` + `summarise()`, drawn with `geom_col()`.
+
+[Figure] Column chart of penguin counts by sex, with nearly equal female (165) and male (168) columns and a short NA column (11) for penguins whose sex was not recorded.
+[Figure] Column chart of mean body mass per species, with Gentoo tallest at about 5,080 g and Adelie and Chinstrap nearly equal at about 3,700 g.
+sex_counts <- penguins %>% count(sex)
+ggplot(sex_counts, aes(x = sex, y = n)) +
+  geom_col()
+
+species_mass <- penguins %>%
+  group_by(species) %>%
+  summarise(mean_mass = mean(body_mass_g, na.rm = TRUE))
+ggplot(species_mass, aes(x = species, y = mean_mass)) +
+  geom_col()
+
+## Pattern for Guided Project tasks A2 and B2
+
+Pick one categorical column (an outcome, a sensitive attribute, a team, a
+position…). `count()` it, then draw the counts with `geom_col()`. Before
+plotting, print the small table: how many rows, so how many columns?"
+1,M11-D3,11,D3 · Change across time,GP11 B3 (A3 Credit Card),Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-11/practice.html,,"# D3 · Change across time 
+
+**Pattern:** `summarise()` one number per group and time point, then draw
+one line per group with `geom_line()`.
+
+## Predict
+
+`penguin_means` below has one row per species and year. Will the first
+plot show one line or three?
+
+One line that zigzags: nothing tells ggplot2 the rows belong to three
+species, so it joins all points in order of x and jumps up and down at each
+year.
+
+## Run
+
+[Figure] Line chart of mean body mass by year drawn as a single zigzag line, which jumps between about 3,700 g and 5,100 g at each of 2007, 2008 and 2009 because the three species are not separated.
+penguin_means <- penguins %>%
+  group_by(species, year) %>%
+  summarise(mean_mass = mean(body_mass_g, na.rm = TRUE),
+            .groups = ""drop"")
+penguin_means
+ggplot(penguin_means, aes(x = year, y = mean_mass)) +
+  geom_line()
+
+## Investigate
+
+1. How many rows does `penguin_means` have? Why that number?
+2. Run both plots below. Which geom follows the order of the rows, and which
+   sorts by x first?
+
+[Figure] Line chart of place against step drawn with geom_line, where the line runs left to right through (1, 10), (2, 15) and (3, 30) in order of x.
+[Figure] Line chart of the same points drawn with geom_path, where the line follows the row order from (1, 10) to (3, 30) and then doubles back to (2, 15).
+walk <- tibble(step = c(1, 3, 2), place = c(10, 30, 15))
+ggplot(walk, aes(x = step, y = place)) + geom_line()
+ggplot(walk, aes(x = step, y = place)) + geom_path()
+
+3. The x axis shows values like 2007.5. Is that a problem with the data or
+   with the axis?
+
+1. Nine: 3 species × 3 years, one row per combination.
+2. `geom_path()` follows the row order (1, 3, 2); `geom_line()` sorts by x
+   (1, 2, 3). Minard's map is a path: the army's route, in order.
+3. The axis: ggplot2 chose breaks for a continuous number. Changing breaks
+   is part of scales (Module 13).
+
+## Modify
+
+Give each species its own line.
+
+ggplot(penguin_means, aes(x = year, y = mean_mass, color = ___)) +
+  geom_line()
+
+[Figure] Line chart of mean body mass by year with one colored line per species, where all three stay nearly flat, Gentoo far above at about 5,000 to 5,150 g and Adelie and Chinstrap close together near 3,700 g.
+ggplot(penguin_means, aes(x = year, y = mean_mass, color = species)) +
+  geom_line()
+A discrete mapping (color) also makes groups, so there is one line per
+species. `group = species` would do the grouping without color.
+
+## Make (choose one)
+
+- **Option A (Flippers):** mean `flipper_length_mm` per island and year,
+  one line per island.
+- **Option B (Counts over time):** `count(species, year)`, then one line per
+  species showing how many penguins were measured each year.
+
+[Figure] Line chart of mean flipper length by year with one colored line per island, where Biscoe stays highest at about 208 to 211 mm, Dream and Torgersen stay lower at about 189 to 195 mm, and all three end slightly above where they start.
+[Figure] Line chart of penguins measured per year with one colored line per species, where Adelie holds steady at about 50, Gentoo rises from 34 to 46 and then 44, and Chinstrap stays lowest, dipping from 26 to 18 and back to 24.
+flipper_means <- penguins %>%
+  group_by(island, year) %>%
+  summarise(mean_flipper = mean(flipper_length_mm, na.rm = TRUE),
+            .groups = ""drop"")
+ggplot(flipper_means, aes(x = year, y = mean_flipper, color = island)) +
+  geom_line()
+
+species_year <- penguins %>% count(species, year)
+ggplot(species_year, aes(x = year, y = n, color = species)) +
+  geom_line()
+
+## Pattern for Guided Project task B3 (and A3 for Credit Card)
+
+If your data has a time or order column (season, year, game number, round;
+Credit Card: month), `summarise()` one number per group and time point,
+then `geom_line()` with the group mapped to color. Check the number of rows
+first: groups × time points."
+1,M11-D4,11,D4 · A summary layer on the raw data,"GP11 A4, B4",Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-11/practice.html,,"# D4 · A summary layer on the raw data 
+
+**Pattern:** layer 1 shows every row; layer 2 brings its own small table
+(one row per group) with its own `aes()`; layer 3 labels it.
+
+## Predict
+
+`species_centers` has columns `species`, `mean_flipper` and `mean_mass`.
+The second layer below has no `aes()` of its own. Will it run?
+
+No. `x` and `y` are set in `ggplot()`, so every layer inherits them. The
+second layer looks for `flipper_length_mm` in `species_centers`, which does
+not have it.
+
+## Run
+
+species_centers <- penguins %>%
+  group_by(species) %>%
+  summarise(
+    mean_flipper = mean(flipper_length_mm, na.rm = TRUE),
+    mean_mass = mean(body_mass_g, na.rm = TRUE)
+  )
+species_centers
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point() +
+  geom_point(data = species_centers, size = 5, shape = 4)
+
+## Investigate
+
+1. Read the error: which column is missing, and in which layer?
+2. Fix it by giving the second layer its own `aes(x = …, y = …)`. Which
+   columns go there?
+3. In the plot below, `color = species` is in `ggplot()`. Are the X marks
+   colored? Why?
+
+[Figure] Scatter plot of body mass against flipper length colored by species with a large X at each species mean, where the X marks take their species colors because color is mapped globally, and the Gentoo X sits far above and to the right of the nearby Adelie and Chinstrap X marks.
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g,
+                     color = species)) +
+  geom_point() +
+  geom_point(data = species_centers,
+             aes(x = mean_flipper, y = mean_mass),
+             size = 5, shape = 4)
+
+1. `flipper_length_mm`, in the 2nd layer.
+2. `aes(x = mean_flipper, y = mean_mass)`: the columns of
+   `species_centers`.
+3. Yes. A mapping in `ggplot()` is **global**: every layer whose data has a
+   `species` column uses it. Put `color = species` inside the first
+   `geom_point()` to make it local to that layer.
+
+## Modify
+
+Add a third layer that writes each species' name above its center.
+
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point(aes(color = species), alpha = 0.6) +
+  geom_point(data = species_centers,
+             aes(x = mean_flipper, y = mean_mass),
+             size = 5, shape = 4) +
+  geom_text(data = ___,
+            aes(x = mean_flipper, y = mean_mass, label = ___),
+            vjust = -1.2)
+
+[Figure] Scatter plot of body mass against flipper length with semi-transparent points colored by species and a black X labeled with the species name at each mean, where the Gentoo center (about 217 mm, 5,080 g) sits far from the neighboring Adelie and Chinstrap centers (about 190 and 196 mm, both near 3,700 g).
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point(aes(color = species), alpha = 0.6) +
+  geom_point(data = species_centers,
+             aes(x = mean_flipper, y = mean_mass),
+             size = 5, shape = 4) +
+  geom_text(data = species_centers,
+            aes(x = mean_flipper, y = mean_mass, label = species),
+            vjust = -1.2)
+
+## Make (choose one)
+
+- **Option A (Islands):** a scatter of `bill_length_mm` and `bill_depth_mm`
+  colored by island, with each island's mean bill length and depth as a
+  large X and its name as a label.
+- **Option B (Sexes):** a scatter of `flipper_length_mm` and `body_mass_g`
+  colored by sex, with a large X at the mean of each sex. Hint: drop the
+  penguins with no recorded sex first, with `filter(!is.na(sex))`.
+
+[Figure] Scatter plot of bill depth against bill length with semi-transparent points colored by island and a black X labeled with the island name at each mean, where the Biscoe center sits lowest at about 15.9 mm of depth while Dream and Torgersen sit near 18.3 mm, with Torgersen at the shorter bill length.
+[Figure] Scatter plot of body mass against flipper length with semi-transparent points colored by sex, penguins with no recorded sex removed, and a large black X at each mean, where the male center (about 205 mm, 4,550 g) sits above and to the right of the female center (about 197 mm, 3,860 g).
+island_centers <- penguins %>%
+  group_by(island) %>%
+  summarise(
+    mean_length = mean(bill_length_mm, na.rm = TRUE),
+    mean_depth = mean(bill_depth_mm, na.rm = TRUE)
+  )
+ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm)) +
+  geom_point(aes(color = island), alpha = 0.6) +
+  geom_point(data = island_centers,
+             aes(x = mean_length, y = mean_depth),
+             size = 5, shape = 4) +
+  geom_text(data = island_centers,
+            aes(x = mean_length, y = mean_depth, label = island),
+            vjust = -1.2)
+
+penguins_sexed <- penguins %>% filter(!is.na(sex))
+sex_centers <- penguins_sexed %>%
+  group_by(sex) %>%
+  summarise(
+    mean_flipper = mean(flipper_length_mm, na.rm = TRUE),
+    mean_mass = mean(body_mass_g, na.rm = TRUE)
+  )
+ggplot(penguins_sexed, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point(aes(color = sex), alpha = 0.6) +
+  geom_point(data = sex_centers,
+             aes(x = mean_flipper, y = mean_mass),
+             size = 5, shape = 4)
+
+## Pattern for Guided Project tasks A4 and B4
+
+Layer 1: your scatter from A1/B1. Layer 2: a small table of group means
+(`group_by()` + `summarise()`) with its **own** `aes()`. Layer 3:
+`geom_text()` labels. In Fairness Data, check your dataset card first: a
+group with fewer than 30 rows gives an unreliable mean. Say so in your
+notes.
+
+---
+
+*Data: Palmer Penguins (Horst, Hill & Gorman), CC0. Reference: Wickham,
+Navarro & Pedersen, ggplot2 (3e), chapters 2, 3 and 13.*"
+1,M12-D1,12,D1 · Count → share (question A),"GP12 A1, B1",Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-12/practice.html,,"## D1 · Count → share (question A)
+
+**Goal.** Which island has the largest share of Adelie penguins? (Session 1,
+slides 10 and 17.)
+
+**Your turn.** Make a group and an outcome, then plot the share of each group
+with the outcome, groups down the side.
+
+d1_data <- penguins %>%
+  mutate(
+    group = ___,                       # the islands
+    has_outcome = ___                  # TRUE when the penguin is Adelie
+  )
+
+ggplot(d1_data, aes(y = group, fill = has_outcome)) +
+  geom_bar(position = ""___"")
+
+**Investigate.** What total does each bar divide by? Why can islands of
+different sizes now be compared?
+
+## Solution
+
+[Figure] Sideways stacked bar chart of the share of Adelie penguins on each island, with every bar running from 0 to 1, where Torgersen is 100% Adelie, Dream about 45% and Biscoe about 26%.
+d1_data <- penguins %>%
+  mutate(
+    group = island,
+    has_outcome = species == ""Adelie""
+  )
+
+ggplot(d1_data, aes(y = group, fill = has_outcome)) +
+  geom_bar(position = ""fill"") +
+  labs(x = ""Share of the island"", y = NULL, fill = ""Adelie"")
+
+Each bar divides by its own island's total (Biscoe 168, Dream 124,
+Torgersen 52), so every bar runs from 0 to 1 and the unit ""penguins"" cancels.
+Torgersen is 100% Adelie; Dream about 45%; Biscoe about 26%."
+1,M12-D1+,12,D1+ · Read and discuss: counties or people? (no code to write),"GP12 A1, B1",Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-12/practice.html,,"### D1+ · Read and discuss: counties or people? (no code to write)
+
+The same numbers can be counted per county or per person. `midwest` (built
+into ggplot2) has one row per county in five Midwest states.
+
+[Figure] Histogram of percent below poverty counted in Midwest counties, peaking at about 80 counties near 10% with a long right tail and one lone county near 48%.
+[Figure] Histogram of the same poverty percentages weighted by population so the y axis counts people, where the peak moves to nearly 11 million people near 14%, a second bump appears near 6%, and the tail above about 22% almost disappears.
+ggplot(midwest, aes(x = percbelowpoverty)) +
+  geom_histogram(binwidth = 2) +
+  labs(x = ""% below poverty"", y = ""Counties"")
+
+ggplot(midwest, aes(x = percbelowpoverty, weight = poptotal)) +
+  geom_histogram(binwidth = 2) +
+  labs(x = ""% below poverty"", y = ""People"")
+
+**Talk.** The left plot counts counties; the right counts people. Why do they
+look different? Which one answers ""how many people live in poor counties?""
+(This is choosing the unit, the same idea as choosing the total. Source:
+ggplot2 book §5.2.)"
+1,M12-D2,12,D2 · A summary with its spread,"GP12 A2, B2",Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-12/practice.html,,"## D2 · A summary with its spread
+
+**Goal.** Show each species' rate of heavy penguins (over 4000 g) with its
+standard error and its n. (Session 1, slides 13–16.)
+
+**Your turn.** Finish the summary, then draw the rates with ±se.
+
+d2_rates <- penguins %>%
+  drop_na(body_mass_g) %>%
+  mutate(has_outcome = body_mass_g > 4000) %>%
+  group_by(species) %>%
+  summarize(
+    n = n(),
+    rate = mean(has_outcome),
+    se = ___                           # the se of a rate
+  )
+
+ggplot(d2_rates, aes(x = rate, y = species,
+                     xmin = rate - se, xmax = rate + se)) +
+  geom_pointrange() +
+  geom_text(aes(label = paste(""n ="", n)), nudge_y = 0.3)
+
+**Investigate.** Whose range is widest? Look at its n and its rate.
+
+## Solution
+
+[Figure] Point-range chart of the share of penguins heavier than 4000 g by species with n labels, where Adelie (about 0.23, n = 151) and Chinstrap (about 0.22, n = 68) have visible ranges, Chinstrap's the widest, while Gentoo (about 0.99, n = 123) has almost no range.
+d2_rates <- penguins %>%
+  drop_na(body_mass_g) %>%
+  mutate(has_outcome = body_mass_g > 4000) %>%
+  group_by(species) %>%
+  summarize(
+    n = n(),
+    rate = mean(has_outcome),
+    se = sqrt(rate * (1 - rate) / n)
+  )
+d2_rates
+
+ggplot(d2_rates, aes(x = rate, y = species,
+                     xmin = rate - se, xmax = rate + se)) +
+  geom_pointrange() +
+  geom_text(aes(label = paste(""n ="", n)), nudge_y = 0.3) +
+  labs(x = ""Share heavier than 4000 g"", y = NULL)
+
+The se of a rate is `sqrt(rate * (1 - rate) / n)`: it grows when n is small
+and when the rate is near 0.5. Chinstrap has the smallest n, so its range is
+wide; Gentoo's rate is close to 1, so its range is narrow even with a
+similar n to Adelie."
+1,M12-D2b,12,D2b · A mean with its two spreads (Guided Project B2),GP12 B2,Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-12/practice.html,,"### D2b · A mean with its two spreads (Guided Project B2)
+
+d2b <- penguins %>%
+  drop_na(flipper_length_mm) %>%
+  group_by(species) %>%
+  summarize(
+    n = n(),
+    mean = mean(flipper_length_mm),
+    sd = sd(flipper_length_mm),
+    se = sd / sqrt(n)
+  )
+d2b
+
+**Investigate.** Chinstrap's mean is about 5.9 mm above Adelie's. Big
+compared to the se? Compared to the sd? (Session 2, slide 7.)
+
+## Solution
+
+Compared to the se (under 1 mm), 5.9 mm is large: we are confident the
+means differ. Compared to the sd (about 6.5–7 mm), it is less than one sd:
+many individual Adelie and Chinstrap penguins have similar flippers. Say
+which comparison you mean."
+1,M12-D2+,12,D2+ · Optional: see the noise (resampling),"GP12 A2, B2",Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-12/practice.html,,"### D2+ · Optional: see the noise (resampling)
+
+Redraw the penguins with replacement 200 times and compute each species'
+rate again. The width of each cloud is the uncertainty the se describes.
+(`map()` and `slice_sample()` are new; read and run, no need to write them.)
+
+[Figure] Dot plot of each species' rate of penguins heavier than 4000 g across 200 redraws of the data, where the Chinstrap cloud is widest (about 0.07 to 0.38), the Adelie cloud is narrower (about 0.16 to 0.35), their centers sit near 0.22 and 0.23, and the Gentoo cloud is packed tightly close to 1.
+# same redraws every time you run it
+set.seed(3901)
+resamples <- map(1:200, \(i) {
+  penguins %>%
+    drop_na(body_mass_g) %>%
+    slice_sample(prop = 1, replace = TRUE) %>%
+    group_by(species) %>%
+    summarize(rate = mean(body_mass_g > 4000))
+}) %>%
+  bind_rows(.id = ""draw"")
+
+ggplot(resamples, aes(x = rate, y = species)) +
+  geom_point(alpha = 0.1) +
+  labs(x = ""Rate in each of 200 redraws"", y = NULL)
+
+**Talk.** Which species' cloud is widest? Does that match D2's ranges?"
+1,M12-D3,12,D3 · Zoom or filter?,"GP12 A3, B3",Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-12/practice.html,,"## D3 · Zoom or filter?
+
+**Goal.** See what a zoomed axis does to bars, and compute its Lie Factor.
+(Session 2, slides 4–7.)
+
+**Your turn.** Zoom the counts so the view starts at 40, then filter with
+the same limits.
+
+d3_counts <- ggplot(penguins, aes(y = island)) +
+  geom_bar()
+
+d3_counts + ___(xlim = c(40, 175), expand = FALSE)   # zoom
+d3_counts + ___(limits = c(40, 175))                 # filter
+
+**Investigate.** Compute the Lie Factor of the zoomed plot for Biscoe (168)
+vs Torgersen (52).
+
+## Solution
+
+[Figure] Bar chart of penguin counts per island zoomed to an x axis from 40 to 175, where all three bars remain but are cut off at 40, so Biscoe (168) looks about 10.7 times as long as Torgersen (52) although the counts differ only 3.2 times.
+[Figure] Empty bar chart of penguin counts per island with x-axis limits of 40 to 175, where no bars appear at all because every bar starts at 0, outside the limits.
+d3_counts <- ggplot(penguins, aes(y = island)) +
+  geom_bar()
+
+d3_counts + coord_cartesian(xlim = c(40, 175), expand = FALSE)
+d3_counts + scale_x_continuous(limits = c(40, 175))
+
+drawn_ratio <- (168 - 40) / (52 - 40)
+data_ratio <- 168 / 52
+drawn_ratio / data_ratio
+
+The zoom keeps all the data but cuts the bars at 40: Biscoe looks about 10.7
+times longer than Torgersen, while the counts differ 3.2 times, a Lie Factor
+of about 3.3. The filter removes the bars, because every bar starts at 0,
+outside the limits. Bars start at 0; to look closer, use points and say so."
+1,M12-D3+,12,D3+ · Compared to what? A narrow time window,"GP12 A3, B3",Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-12/practice.html,,"### D3+ · Compared to what? A narrow time window
+
+`economics` (built into ggplot2) has monthly US data from 1967 to 2015.
+
+[Figure] Line chart of unemployed per person from 2000 to 2007, where a narrow axis makes a steep rise from about 0.02 to a peak near 0.032 in 2003, and a fall to about 0.024 by 2007, look dramatic.
+[Figure] Line chart of unemployed per person from 1967 to 2015, where peaks near 0.052 around 1982 and 0.05 around 2010 make the 2003 bump of about 0.032 look modest.
+economics %>%
+  filter(date >= as.Date(""2000-01-01""), date < as.Date(""2008-01-01"")) %>%
+  ggplot(aes(x = date, y = unemploy / pop)) +
+  geom_line() +
+  labs(x = NULL, y = ""Unemployed per person, 2000–2007"")
+
+ggplot(economics, aes(x = date, y = unemploy / pop)) +
+  geom_line() +
+  labs(x = NULL, y = ""Unemployed per person, 1967–2015"")
+
+**Talk.** What story does the left plot tell on its own? What does the full
+series add? Why divide by `pop`? (Tufte's ""compared to what?"" and
+standardized units, 2001, p. 77.)
+
+## Solution
+
+The 2000–2007 window shows a rise and a fall that look dramatic; the full
+series shows they are small next to the peaks of the early 1980s and 2009.
+Dividing by the population makes years comparable: the number unemployed
+grows partly because the population grows."
+1,M12-D4,12,D4 · Change the frame,"GP12 A4, B4",Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-12/practice.html,,"## D4 · Change the frame
+
+**Goal.** Ask question B (of all Adelie, what share lives on each island?)
+and compare the frames. (Session 1, slide 17; Session 2, slides 9–11.)
+
+**Your turn.** Keep the Adelie, count per island, and turn the counts into
+shares of all Adelie. Draw them sideways.
+
+d4_shares <- penguins %>%
+  filter(species == ""Adelie"") %>%
+  count(island) %>%
+  mutate(share = ___)
+
+ggplot(d4_shares, aes(x = share, y = island)) +
+  geom_col()
+
+**Investigate.** D1 said Torgersen is the ""most Adelie"" island. Does D4 agree?
+
+## Solution
+
+[Figure] Sideways bar chart of each island's share of all Adelie penguins, where Dream is largest at about 37%, Torgersen is next at 34% and Biscoe is smallest at 29%.
+d4_shares <- penguins %>%
+  filter(species == ""Adelie"") %>%
+  count(island) %>%
+  mutate(share = n / sum(n))
+d4_shares
+
+ggplot(d4_shares, aes(x = share, y = island)) +
+  geom_col() +
+  labs(x = ""Share of all Adelie"", y = NULL)
+
+No: of all 152 Adelie, Dream holds the largest share (about 37%), Torgersen
+34%, Biscoe 29%. Question A (÷ island total) and question B (÷ Adelie total)
+answer different questions; say which one you mean."
+1,M12-D4+,12,D4+ · Bar or pie?,"GP12 A4, B4",Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-12/practice.html,,"### D4+ · Bar or pie?
+
+[Figure] Single stacked bar of each species' share of all penguins on a scale from 0 to 1, with Adelie about 44%, Gentoo 36% and Chinstrap 20%, so the shares can be compared as lengths.
+[Figure] Pie chart of the same species shares, with Adelie about 44%, Gentoo 36% and Chinstrap 20%, so the shares must be compared as angles and areas.
+p_share <- ggplot(penguins, aes(x = ""all"", fill = species)) +
+  geom_bar(position = ""fill"") +
+  labs(x = NULL, y = ""Share of all penguins"")
+p_share
+p_share + coord_polar(theta = ""y"")
+
+**Talk.** Adelie (44%) or Gentoo (36%): which is easier to compare on the
+bar, and on the pie? Why? (Tufte, 2001, p. 77: don't show more dimensions
+than the data have.)
+
+## Solution
+
+On the bar, both are lengths on one scale from 0 to 1, easy to compare. On
+the pie, you compare angles and areas, which people judge less accurately,
+especially when slices are close. The data have one dimension (a share per
+species); the pie spreads it over angle and area: more work for the reader,
+and no new information. Prefer the bar.
+
+---
+
+*Data:* Horst, A. M., Hill, A. P., & Gorman, K. B. (2020). *palmerpenguins:
+Palmer Archipelago (Antarctica) penguin data* (R package). `midwest` and
+`economics` come with ggplot2 (Wickham, Navarro & Pedersen, *ggplot2*, 3rd
+ed.)."
+1,M13-SETUP,13,"Before you start (R version, packages, palmerpenguins vs base R penguins)",all GP13 tasks,Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-13/practice.html,,"## Before you start
+
+Five short steps, in your `module-13-scales-facets` project. Every output
+below comes from R 4.6.1.
+
+**1. Which R?** Posit Cloud uses R 4.6.1. R 4.5 and later have their own
+`penguins`, with shorter column names (step 5).
+
+R.version.string
+
+**2. Are the packages installed?** `TRUE` means installed.
+
+""palmerpenguins"" %in% rownames(installed.packages())
+""gapminder"" %in% rownames(installed.packages())
+
+**3. Install only if step 2 said `FALSE`**, once per project. (The same for
+`palmerpenguins`.)
+
+install.packages(""gapminder"")
+
+**4. Load the packages** every new session. You install a package once per
+project; you load it with `library()` each time R starts.
+
+library(tidyverse)
+library(palmerpenguins)
+library(gapminder)
+
+**5. Use the palmerpenguins version of `penguins`.**
+
+penguins <- palmerpenguins::penguins
+
+names(palmerpenguins::penguins)
+names(datasets::penguins)
+
+`::` means ""from this package"", as in `scales::percent` in Session 1. Here
+it makes sure we get the palmerpenguins version of `penguins`, not the one
+built into R.
+
+Last, the course's colors, once per session:
+
+# Colors that color-blind viewers can tell apart
+options(
+  ggplot2.discrete.fill = function() scale_fill_viridis_d(end = 0.8),
+  ggplot2.discrete.colour = function() scale_color_viridis_d(end = 0.8)
+)"
+1,M13-D1,13,D1 · Label it,GP13 task 1,Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-13/practice.html,,"## D1 · Label it
+
+Prepares Guided Project [task 1](guided-project.qmd#task-1) (A1, B1).
+
+**Goal.** A reader should understand the plot without you there: a title that
+says what it shows, a subtitle with the data and its n (sample size: the number of penguins
+in each group), axis titles with units, a legend title, and percent labels for a share. (Session 1.)
+
+**Your turn.** Label the share of Adelie penguins on each island.
+
+ggplot(penguins, aes(y = island, fill = species == ""Adelie"")) +
+  geom_bar(position = ""fill"") +
+  labs(
+    title = ""___"",
+    subtitle = ""___"",
+    x = ""___"",
+    y = ""___"",
+    fill = ""___""
+  ) +
+  scale_x_continuous(labels = ___)
+
+**Investigate.** Which label would a reader miss most if you left it out?
+
+## Solution
+
+[Figure] Sideways stacked bar chart of the share of Adelie penguins on each island, labeled in percent, where Torgersen is 100% Adelie, Dream about 45% and Biscoe about 26%.
+ggplot(penguins, aes(y = island, fill = species == ""Adelie"")) +
+  geom_bar(position = ""fill"") +
+  labs(
+    title = ""Torgersen's penguins are all Adelie"",
+    subtitle = ""Palmer penguins, 344 penguins on three islands"",
+    x = ""Share of the island's penguins (%)"",
+    y = ""Island"",
+    fill = ""Adelie""
+  ) +
+  scale_x_continuous(labels = scales::percent)
+
+The title states the finding; the subtitle says which data and how many; the
+x-axis says ""share of what"" and its unit. Torgersen is 100% Adelie (52 of
+52), Dream about 45% (56 of 124), Biscoe about 26% (44 of 168)."
+1,M13-D2,13,D2 · Choose a scale,GP13 task 2,Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-13/practice.html,,"## D2 · Choose a scale
+
+Prepares Guided Project [task 2](guided-project.qmd#task-2) (A2, B2).
+
+**Goal.** Which scale fits the data? (Session 1.)
+
+**Your turn.** Plot life expectancy against GDP per person in 2007, first on
+a linear x-axis, then on a log x-axis.
+
+gap_2007 <- gapminder %>%
+  filter(year == 2007)
+
+p_wealth <- ggplot(gap_2007, aes(x = gdpPercap, y = lifeExp)) +
+  geom_point() +
+  labs(x = ""GDP per person (US$)"", y = ""Life expectancy (years)"")
+
+p_wealth
+p_wealth + ___(labels = scales::comma)
+
+**Investigate.** Where are most countries on the linear axis? What does the
+log axis show that the linear one hides?
+
+## Solution
+
+[Figure] Scatter plot of life expectancy against GDP per person in 2007 on a linear x-axis, where most countries are crowded at the left below 10,000 dollars and a few rich countries spread to the right.
+[Figure] The same scatter plot with a log x-axis, where the countries spread evenly and life expectancy rises steadily with each tenfold step in GDP per person.
+gap_2007 <- gapminder %>%
+  filter(year == 2007)
+
+p_wealth <- ggplot(gap_2007, aes(x = gdpPercap, y = lifeExp)) +
+  geom_point() +
+  labs(x = ""GDP per person (US$)"", y = ""Life expectancy (years)"")
+
+p_wealth
+p_wealth +
+  scale_x_log10(labels = scales::comma) +
+  labs(x = ""GDP per person (US$, log scale)"")
+
+GDP per person runs from about \$278 to \$49,357 across 142 countries, and
+66 of them are below \$5,000: on a linear axis they crowd into the left
+edge. On a log axis each step is ten times the one before, so the poorer
+countries spread out and the pattern (life expectancy rises with each
+tenfold step) shows. Say ""log scale"" in the axis title: a reader who misses
+it reads the gaps wrong."
+1,M13-D3,13,D3 · The Lie Factor,GP13 task 2,Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-13/practice.html,,"## D3 · The Lie Factor
+
+Prepares Guided Project [task 2](guided-project.qmd#task-2): a scale is honest only if sizes in the
+picture match the data.
+
+The **Lie Factor** (Tufte, 2001, p. 57) compares the size of an effect in the
+picture with its size in the data: drawn ratio ÷ data ratio. 1 is honest;
+above 1 exaggerates; below 1 understates.
+
+lie_factors <- tibble(
+  case = c(""Module 12: penguin bars zoomed to start at 40"",
+           ""Minard's march, default line widths (1 to 6)"",
+           ""Minard's march, range = c(0.1, 8.5)""),
+  drawn_ratio = c((168 - 40) / (52 - 40), 6 / 1, 8.5 / 0.1),
+  data_ratio = c(168 / 52, 340000 / 4000, 340000 / 4000)
+) %>%
+  mutate(lie_factor = drawn_ratio / data_ratio)
+
+lie_factors
+
+**Talk.** Which case exaggerates, which understates, and which is honest?
+Why does the default width scale understate Minard's losses so much?
+
+## Solution
+
+- **Bars cut at 40, about 3.3: exaggerates.** Biscoe (168) looks about 10.7
+  times as long as Torgersen (52), but the counts differ only 3.2 times.
+- **Minard, default widths, about 0.07: understates.** The army shrinks from
+  340,000 to 4,000 (85 times), but `scale_linewidth()` draws widths from 1 to
+  6 by default: only 6 times. (In class you measured them with
+  `layer_data()`.)
+- **Minard, `range = c(0.1, 8.5)`, 1: honest.** 8.5 ÷ 0.1 = 85, the same
+  ratio as the data."
+1,M13-D4,13,D4 · Fixed or free panels,GP13 task 3,Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-13/practice.html,,"## D4 · Fixed or free panels
+
+Prepares Guided Project [task 3](guided-project.qmd#task-3) (A3, B3).
+
+**Goal.** One plot or many? And when the panels differ in size, fixed or
+free axes? (Session 2.)
+
+**Your turn.** Plot each continent's total population over time, one panel
+per continent. Then free the y-axis.
+
+pop_by_continent <- gapminder %>%
+  group_by(continent, year) %>%
+  summarize(pop_millions = sum(pop) / 1e6, .groups = ""drop"")
+
+p_pop <- ggplot(pop_by_continent, aes(x = year, y = pop_millions)) +
+  geom_line() +
+  labs(x = ""Year"", y = ""Population (millions)"")
+
+p_pop + facet_wrap(vars(___))
+p_pop + facet_wrap(vars(___), scales = ""___"")
+
+**Investigate.** On the fixed panels, what happened to Oceania between 1952
+and 2007? On the free panels? Which version would mislead a reader, and how?
+
+## Solution
+
+[Figure] Five panels of total population over time by continent on one shared y-axis, where Asia rises steeply to about 3,800 million and Oceania looks like a flat line near zero.
+[Figure] The same five panels with free y-axes, where every continent shows a rising line, including Oceania, whose axis only reaches about 25 million.
+pop_by_continent <- gapminder %>%
+  group_by(continent, year) %>%
+  summarize(pop_millions = sum(pop) / 1e6, .groups = ""drop"")
+
+p_pop <- ggplot(pop_by_continent, aes(x = year, y = pop_millions)) +
+  geom_line() +
+  labs(x = ""Year"", y = ""Population (millions)"")
+
+p_pop + facet_wrap(vars(continent))
+p_pop + facet_wrap(vars(continent), scales = ""free_y"")
+
+Fixed axes compare sizes: Asia grows from about 1,395 to 3,812 million, and
+Oceania (2 countries, 10.7 to 24.5 million) looks flat. Free axes compare
+shapes: Oceania more than doubles, like the others. Each is honest only if
+the reader notices the axes: with free y, say so in the caption, because
+panels of equal height no longer mean equal numbers."
+1,M13-D5,13,D5 · Two facets at once: sex and species,GP13 task 3,Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-13/practice.html,,"## D5 · Two facets at once: sex and species
+
+Prepares Guided Project [task 3](guided-project.qmd#task-3): panels by two columns, and the n of what
+is left out.
+
+[Figure] Grid of histograms of penguin body mass, rows for female and male, columns for Adelie, Chinstrap and Gentoo, where males are heavier than females within every species and Gentoo are the heaviest.
+penguins %>%
+  drop_na(sex, body_mass_g) %>%
+  ggplot(aes(x = body_mass_g)) +
+  geom_histogram(binwidth = 200) +
+  facet_grid(rows = vars(sex), cols = vars(species)) +
+  labs(x = ""Body mass (g)"", y = ""Penguins"")
+
+**Talk.** What can you compare across a row? Down a column? 11 penguins have
+no recorded sex (6 Adelie, 5 Gentoo) and are not in this plot: where would
+you tell the reader?
+
+## Solution
+
+Across a row: the three species, for one sex (Gentoo are the heaviest).
+Down a column: females and males of one species (males are heavier in each).
+The shared axes make both comparisons fair. Say the 11 missing penguins in
+the caption or the text, with their n."
+1,M13-D6,13,D6 · Uncertainty clouds,GP13 task 4,Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-13/practice.html,,"## D6 · Uncertainty clouds
+
+Prepares Guided Project [task 4](guided-project.qmd#task-4) (A4, B4).
+
+**Goal.** Is a difference between two groups large or small? Compared to
+what? Put each penguin next to the means of 200 resampled samples, on the
+same axis. (Session 2.)
+
+**Your turn.** Compare Adelie and Chinstrap flipper lengths. The prepared
+code draws each species' penguins again (with replacement, the same number),
+200 times, and keeps each sample's mean. Then make one panel per `kind`.
+
+set.seed(3901)
+flippers <- penguins %>%
+  filter(species %in% c(""Adelie"", ""Chinstrap"")) %>%
+  drop_na(flipper_length_mm) %>%
+  select(species, flipper_length_mm)
+
+means <- map(1:200, function(i) {
+  flippers %>%
+    group_by(species) %>%
+    slice_sample(prop = 1, replace = TRUE) %>%
+    summarize(flipper_length_mm = mean(flipper_length_mm))
+}) %>%
+  bind_rows()
+
+clouds <- bind_rows(
+  flippers %>% mutate(kind = ""Individual penguins""),
+  means %>% mutate(kind = ""Resampled means"")
+)
+
+ggplot(clouds, aes(x = species, y = flipper_length_mm)) +
+  geom_jitter(width = 0.15, height = 0, alpha = 0.2) +
+  facet_wrap(~ ___) +
+  labs(x = ""Species"", y = ""Flipper length (mm)"")
+
+**Investigate.** In which panel do the two clouds overlap? What does that
+say about two penguins, and about the two means?
+
+## Solution
+
+[Figure] Two panels on one shared y-axis: on the left, every Adelie and Chinstrap penguin's flipper length, two tall clouds that overlap almost completely; on the right, 200 resampled means per species, two short clouds about 6 mm apart that don't overlap.
+ggplot(clouds, aes(x = species, y = flipper_length_mm)) +
+  geom_jitter(width = 0.15, height = 0, alpha = 0.2) +
+  facet_wrap(~ kind) +
+  labs(x = ""Species"", y = ""Flipper length (mm)"")
+
+clouds %>%
+  group_by(kind, species) %>%
+  summarize(n = n(), mean = mean(flipper_length_mm),
+            lowest = min(flipper_length_mm),
+            highest = max(flipper_length_mm), .groups = ""drop"")
+
+In the left panel the clouds overlap almost completely: Adelie flippers run
+from 172 to 210 mm, Chinstrap from 178 to 212 mm, so many Adelie penguins
+have longer flippers than many Chinstrap ones. In the right panel the 200
+resampled means don't overlap: Adelie's from 188.7 to 191.3 mm, Chinstrap's
+from 193.6 to 197.8 mm. The gap between the means, 5.9 mm (189.95 and
+195.82), is small next to the spread of the penguins (sd 6.5 and 7.1 mm) but
+large next to how far each mean moves from sample to sample. Say which you
+compare: individuals or means. Chinstrap's cloud of means is wider: 68
+penguins, against Adelie's 151.
+
+In the Guided Project, `make_clouds()` does the resampling for you.
+
+### Watch the means settle
+
+Draw 200 samples of 10, of 50, and of each species' full size (with
+replacement), and plot each sample's mean flipper length.
+
+[Figure] Three panels of dots, one per resampled mean flipper length for each species, for samples of 10, 50 and all penguins; the clouds of means are wide for 10 and narrow steadily as the sample grows, and the three species separate more clearly.
+set.seed(3901)
+flippers <- drop_na(penguins, flipper_length_mm)
+
+cloud <- map_dfr(c(10, 50, NA), function(size) {
+  map_dfr(1:200, function(i) {
+    grouped <- group_by(flippers, species)
+    drawn <- if (is.na(size)) {
+      slice_sample(grouped, prop = 1, replace = TRUE)   # each species' n
+    } else {
+      slice_sample(grouped, n = size, replace = TRUE)
+    }
+    drawn %>%
+      summarize(mean_mm = mean(flipper_length_mm), .groups = ""drop"") %>%
+      mutate(sample = if (is.na(size)) ""All penguins"" else
+               paste(size, ""penguins""))
+  })
+}) %>%
+  mutate(sample = fct_inorder(sample))
+
+ggplot(cloud, aes(x = mean_mm, y = species)) +
+  geom_jitter(height = 0.2, alpha = 0.3) +
+  facet_wrap(vars(sample), ncol = 1) +
+  labs(x = ""Mean flipper length of one sample (mm)"", y = NULL)
+
+cloud %>%
+  group_by(sample, species) %>%
+  summarize(spread_sd = sd(mean_mm), .groups = ""drop"")
+
+The bigger the sample, the less its mean moves from one sample to the next.
+For Adelie, the spread (sd) of the 200 means is about 2.1 mm with 10
+penguins, 0.93 mm with 50, and 0.52 mm with all 151. In one sentence, the
+central limit theorem: means of larger samples pile up in a narrower,
+bell-shaped cloud around the true mean, and the cloud's width shrinks with
+the square root of the sample size. So ""compared to what?"" matters: a
+difference between two means is big or small compared to that width (the
+se), not to the spread of the penguins themselves (the sd)."
+1,M13-D7,13,D7 · Color for every reader,GP13 task 5,Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-13/practice.html,,"## D7 · Color for every reader
+
+Prepares Guided Project [task 5](guided-project.qmd#task-5) (A5, B5).
+
+**Goal.** Colors every reader can tell apart, and never color alone.
+(Session 1.)
+
+[Figure] Scatter plot of bill length against flipper length for the three penguin species in three viridis colors, each species labeled directly next to its cloud of points.
+[Figure] Scatter plot of life expectancy against GDP per person in 2007 on a log axis, with the five continents in five viridis colors that are hard to tell apart.
+species_labels <- penguins %>%
+  drop_na(flipper_length_mm, bill_length_mm) %>%
+  group_by(species) %>%
+  summarize(flipper_length_mm = mean(flipper_length_mm),
+            bill_length_mm = max(bill_length_mm))
+
+ggplot(penguins, aes(x = flipper_length_mm, y = bill_length_mm,
+                     color = species)) +
+  geom_point(alpha = 0.6) +
+  geom_label(data = species_labels, aes(label = species)) +
+  scale_color_viridis_d(end = 0.8) +
+  theme(legend.position = ""none"") +
+  labs(x = ""Flipper length (mm)"", y = ""Bill length (mm)"")
+
+gapminder %>%
+  filter(year == 2007) %>%
+  ggplot(aes(x = gdpPercap, y = lifeExp, color = continent)) +
+  geom_point() +
+  scale_x_log10(labels = scales::comma) +
+  scale_color_viridis_d(end = 0.8) +
+  labs(x = ""GDP per person (US$, log scale)"",
+       y = ""Life expectancy (years)"", color = ""Continent"")
+
+**What the numbers mean.** We simulate how the colors look to readers with
+three types of color blindness, then measure how far apart the two closest
+colors are (a standard color difference, delta E). Bigger is easier to tell
+apart; 20 is our course's line for clearly different. The red-green
+simulations come from a validated model; the blue-yellow one is an
+approximation. (In the Guided Project, `color_check()` makes this table for
+your plot, and `simulate_plot()` redraws your plot in the simulated
+colors.)
+
+# The same method as color_check() in the Guided Project script
+# (Machado, Oliveira & Fernandes, 2009, severity 1).
+cvd <- list(
+  ""Red-green (deuteranopia)"" = matrix(c(
+    0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413,
+    -0.011820, 0.042940, 0.968881), 3, byrow = TRUE),
+  ""Red-green (protanopia)"" = matrix(c(
+    0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216,
+    -0.003882, -0.048116, 1.051998), 3, byrow = TRUE),
+  ""Blue-yellow (approximate)"" = matrix(c(
+    1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602,
+    0.004733, 0.691367, 0.303900), 3, byrow = TRUE)
+)
+to_linear <- function(x) {
+  ifelse(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055)^2.4)
+}
+to_srgb <- function(x) {
+  x <- pmin(pmax(x, 0), 1)
+  ifelse(x <= 0.0031308, 12.92 * x, 1.055 * x^(1 / 2.4) - 0.055)
+}
+min_delta_e <- function(colors, m) {
+  rgb <- to_srgb(to_linear(t(grDevices::col2rgb(colors)) / 255) %*% t(m))
+  min(dist(grDevices::convertColor(rgb, from = ""sRGB"", to = ""Lab"")))
+}
+three <- viridisLite::viridis(3, end = 0.8)
+five <- viridisLite::viridis(5, end = 0.8)
+color_table <- tibble(
+  view = names(cvd),
+  `3 species` = map_dbl(cvd, function(m) min_delta_e(three, m)),
+  `5 continents` = map_dbl(cvd, function(m) min_delta_e(five, m))
+)
+knitr::kable(color_table, digits = 1,
+             caption = ""Smallest difference between any two colors."")
+
+**Talk.** Which plot passes the course rule (at least 20 in all three rows)?
+What could carry the continents instead of color alone?
+
+## Solution
+
+Three species pass (30.5, 41.1 and 29.7); five continents fail (17.5, 19.7
+and 17.2): with more groups the colors have less room. The penguin plot
+also names each species on the plot, so color is never the only cue. For the
+continents: panels (`facet_wrap(vars(continent))`, D4), direct labels, or
+fewer groups, combined with care and said in the caption.
+
+**Where the numbers come from.** The simulations use the model of Machado,
+Oliveira and Fernandes (2009), at full severity. The red-green simulations
+come from a validated model; the blue-yellow one is an approximation.
+
+Machado, G. M., Oliveira, M. M., & Fernandes, L. A. F. (2009). A
+physiologically-based model for simulation of color vision deficiency.
+*IEEE Transactions on Visualization and Computer Graphics, 15*(6),
+1291–1298. <https://doi.org/10.1109/TVCG.2009.113>"
+1,M13-D8,13,D8 · Check a deck,GP13 task 6 (slides),Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-13/practice.html,,"## D8 · Check a deck
+
+Prepares Guided Project [task 6](guided-project.qmd#task-6) (your slides).
+
+**Goal.** Check a finished deck against the minimum elements. (Session 2.)
+
+**Your turn.** Open the penguins slides in the **Example** menu of your own
+site (or the [course example](https://acintron-cc.github.io/cis-3901-202710/example/penguins_slides.html)).
+Find each element: title; question (naming the groups compared); data (source,
+what one row is, how many rows); figure; what it shows (a headline that
+states the finding); limitations; sources and AI use.
+
+**Investigate.** Which elements share a slide? Which one is missing, and does
+your deck need it?
+
+## Solution
+
+The question is the title (""Do penguin species differ in flipper length?"").
+The headline slide states the finding in its heading, with the figure under
+it. The last slide holds what it shows, the limitations (344 penguins, three
+islands, 2 without a flipper measurement) and the data source: elements can
+share a slide. There is no AI use line, because the example wasn't made with
+AI; your deck needs one (""AI use: none."" counts)."
+1,M13-D9,13,"D9 · More scale choices: size, gray fills, redundant cues",GP13 tasks 5 and 2,Course practice page,https://acintron-cc.github.io/cis-3901-202710-guides/module-13/practice.html,,"## D9 · More scale choices: size, gray fills, redundant cues
+
+Prepares Guided Project [task 5](guided-project.qmd#task-5) (a second cue besides color) and
+[task 2](guided-project.qmd#task-2) (honest sizes).
+
+### Size: area or radius?
+
+[Figure] Scatter plot of 2007 life expectancy against GDP per person with points sized by population using scale_size_area, so a country's circle area is proportional to its population and China and India dominate.
+[Figure] The same plot with scale_radius, where the circle radius is proportional to population, so the largest countries look far bigger and small countries nearly vanish.
+p_size <- gapminder %>%
+  filter(year == 2007) %>%
+  ggplot(aes(x = gdpPercap, y = lifeExp, size = pop)) +
+  geom_point(alpha = 0.5) +
+  scale_x_log10(labels = scales::comma) +
+  labs(x = ""GDP per person (US$, log scale)"",
+       y = ""Life expectancy (years)"", size = ""Population"")
+
+p_size + scale_size_area(max_size = 12, labels = scales::comma)
+p_size + scale_radius(range = c(1, 12), labels = scales::comma)
+
+Readers judge circles by their area. With `scale_size_area()` area is
+proportional to population, so a country twice as large has twice the ink.
+With `scale_radius()` the radius is proportional, so the area grows with the
+square: big countries are exaggerated (a Lie Factor above 1).
+
+### Gray fills, no optical art
+
+[Figure] Stacked bar chart of penguin counts per island split by species in three shades of gray from dark to light, with no hatching or patterns.
+ggplot(penguins, aes(y = island, fill = species)) +
+  geom_bar() +
+  scale_fill_grey(start = 0.25, end = 0.75) +
+  labs(x = ""Penguins"", y = ""Island"", fill = ""Species"")
+
+Hatching and stripes can shimmer on screen (Tufte's ""optical art""). Plain gray
+shades print well and never vibrate; keep them few, and far enough apart.
+
+### One redundant cue
+
+[Figure] Scatter plot of bill length against flipper length where each species has both its own viridis color and its own point shape: circles, triangles and squares.
+ggplot(penguins, aes(x = flipper_length_mm, y = bill_length_mm,
+                     color = species, shape = species)) +
+  geom_point(alpha = 0.7) +
+  scale_color_viridis_d(end = 0.8) +
+  labs(x = ""Flipper length (mm)"", y = ""Bill length (mm)"",
+       color = ""Species"", shape = ""Species"")
+
+Mapping species to both color and shape is redundant on purpose: it helps a
+reader who can't tell the colors apart, or who prints the page in gray. It
+helps most with few groups and few overlapping points; with many groups,
+shapes get hard to tell apart too, and panels work better.
+
+---
+
+*Data:* Horst, A. M., Hill, A. P., & Gorman, K. B. (2020). *palmerpenguins:
+Palmer Archipelago (Antarctica) penguin data* (R package). Bryan, J. (2025).
+*gapminder: Data from Gapminder* (R package version 1.0.1), from Gapminder
+(<https://www.gapminder.org>). Minard's numbers: `HistData::Minard.troops`
+(Friendly, Dray, Li & Bellhouse, 2026, *HistData*, R package version 1.1.1),
+used in class. Color simulation: Machado, Oliveira & Fernandes (2009),
+in D7."
+2,BOOK-15,,§15 Coordinate systems (chapter introduction),,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/coord.html,,"A coordinate system has two jobs: it combines the two position aesthetics (x and y) into a position on the 2D plot, and, together with the facets, it draws the axes and panel background. The same layer in different coordinate systems (Cartesian, polar) gives different charts."
+2,BOOK-8.1,,§8.1 Plot and axis labels,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/annotations.html,,"labs() sets the plot title, subtitle, caption and the axis and legend titles in one place (labs(title =, subtitle =, caption =, x =, y =, colour =)). Only this section of Chapter 8 is in scope."
+2,BOOK-11.1,,§11.1 A little colour theory,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/scales-colour.html,,"Colours are described by hue, chroma and luminance; categories are easiest to tell apart when they differ in more than hue, and some differences vanish for colour-blind readers or in grayscale."
+2,BOOK-2.3,,§2.3 Key components,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/getting-started.html#sec-basic-use,,"Every ggplot needs three things: data, aesthetic mappings inside aes() that link columns to visual properties such as x and y, and at least one layer (usually a geom) that says how to draw each row. ggplot() alone sets up an empty plot; layers are added with +, and the + must end a line, not start the next one."
+2,BOOK-2.4,,"§2.4 Colour, size, shape and other aesthetic attributes",,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/getting-started.html#sec-aesthetics,,"Map a column to colour, size or shape inside aes() and ggplot2 chooses the values and adds a legend. Colour and shape suit categorical columns; size suits continuous ones. Too many categories make shapes and colours hard to tell apart."
+2,BOOK-2.5,,§2.5 Faceting,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/getting-started.html#sec-qplot-faceting,,"Faceting splits the data into subsets and draws one small panel per subset, an alternative to mapping a categorical column to colour. facet_wrap(~var) lays the panels out in a wrapped grid."
+2,BOOK-2.6.1,,§2.6.1 Adding a smoother to a plot,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/getting-started.html#sec-smooth,,"geom_smooth() adds a fitted trend line to a scatterplot. The gray band shows the uncertainty of the fit; turn it off with se = FALSE. The method argument chooses the model (for example method = ""lm"" for a straight line)."
+2,BOOK-2.6.2,,§2.6.2 Boxplots and jittered points,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/getting-started.html#sec-boxplot,,"When x is categorical, many points sit on the same vertical line. geom_jitter() adds a little random noise so overlapping points separate; geom_boxplot() and geom_violin() summarise each group's distribution instead."
+2,BOOK-2.6.3,,§2.6.3 Histograms and frequency polygons,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/getting-started.html#sec-distribution,,"Histograms and frequency polygons show the distribution of one continuous variable by binning it and counting rows per bin. The binwidth (or bins) choice changes the picture, so try several."
+2,BOOK-2.6.4,,§2.6.4 Bar charts,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/getting-started.html#sec-bar,,geom_bar() counts the rows in each category for you; geom_col() draws heights you already computed (a summary table with a count or mean column). Giving geom_bar() a y is an error unless you change its stat.
+2,BOOK-2.6.5,,§2.6.5 Time series with line and path plots,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/getting-started.html#sec-line,,"geom_line() connects points in order of x, which suits time series; geom_path() connects them in the order of the rows, which suits routes or trajectories."
+2,BOOK-3.1,,§3.1 Basic plot types,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/individual-geoms.html#sec-basics,,"The basic geoms each draw one mark per row: geom_point, geom_line, geom_path, geom_area, geom_bar/geom_col, geom_rect and geom_tile for rectangles, geom_polygon for filled shapes, and geom_text for labels."
+2,BOOK-4.1,,"§4.1 Multiple groups, one aesthetic",,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/collective-geoms.html#multiple-groups-one-aesthetic,,"Collective geoms such as lines draw one object per group. The group is set by discrete aesthetics (colour, shape) or explicitly with group =. Without a grouping, one line zigzags through every point."
+2,BOOK-4.2,,§4.2 Different groups on different layers,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/collective-geoms.html#different-groups-on-different-layers,,"Each layer can use a different grouping: for example, one smoother for all data drawn over points coloured by group, by putting the grouping aesthetic only in the layer that needs it."
+2,BOOK-4.3,,§4.3 Overriding the default grouping,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/collective-geoms.html#overriding-the-default-grouping,,"When x is discrete, ggplot2 groups by x, so a line across categories has one point per group and fails. Set group = 1 (or another column) to override the default grouping."
+2,BOOK-4.4,,§4.4 Matching aesthetics to graphic objects,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/collective-geoms.html#sec-matching,,Filled shapes such as bars have two colours: colour is the outline and fill is the inside. How an aesthetic applies depends on the geom.
+2,BOOK-5.1,,§5.1 Revealing uncertainty,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/statistical-summaries.html#sec-uncertainty,,"Geoms such as geom_pointrange(), geom_errorbar(), geom_linerange() and geom_crossbar() show an estimate with a range (for example a mean plus or minus its standard error); stat_summary() can compute these for you."
+2,BOOK-5.2,,§5.2 Weighted data,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/statistical-summaries.html#sec-weighting,,"When each row stands for a different number of units (a county with many people), the weight aesthetic changes what is counted: a histogram can count rows (counties) or weighted units (people)."
+2,BOOK-5.4,,§5.4 Displaying distributions,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/statistical-summaries.html#sec-distributions,,"Histograms, frequency polygons, density curves, boxplots and violin plots show distributions. Each trades detail for summary; for comparing groups, density or violin plots on a shared axis help."
+2,BOOK-5.5,,§5.5 Dealing with overplotting,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/statistical-summaries.html#sec-overplotting,,"With many points, marks hide each other. Remedies: smaller or hollow points, transparency (alpha set outside aes()), jitter, or binning in two dimensions (geom_bin2d, geom_hex)."
+2,BOOK-5.6,,§5.6 Statistical summaries,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/statistical-summaries.html#sec-summary,,"stat_summary() computes a summary (such as a mean and its range) for each x and draws it, so you do not need to compute the summary table first."
+2,BOOK-10.1.2,,§10.1.2 Zooming in,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/scales-position.html#sec-zooming-in,,"Setting scale limits (xlim(), ylim(), limits =) removes data outside the limits before statistics are computed, which can change boxplots and drop bars. To zoom without removing data, set limits in the coordinate system instead."
+2,BOOK-10.1.4,,§10.1.4 Breaks,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/scales-position.html#sec-position-continuous-breaks,,"The breaks argument of a position scale sets where tick marks and grid lines go, for example whole years instead of 2007.5."
+2,BOOK-10.1.6,,§10.1.6 Labels (numeric position scales),,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/scales-position.html#sec-position-continuous-labels,,"The labels argument formats tick labels; label functions from the scales package (scales::percent, scales::dollar, scales::comma) show units without changing the data."
+2,BOOK-10.1.7,,§10.1.7 Transformations,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/scales-position.html#sec-scale-transformation,Older code uses trans =; since ggplot2 3.5.0 the argument is transform =.,"Transforming a position scale (scale_x_log10(), or transform = ""log10"") changes how values are mapped to positions before statistics are computed; useful for skewed data. Log scales cannot show zero or negative values."
+2,BOOK-10.3.1,,"§10.3.1 Limits, breaks, and labels (discrete position)",,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/scales-position.html#sec-scale-labels,,"For a discrete axis, limits = sets which categories appear and in what order; labels = renames them on the axis. Reordering factor levels is the other way to control order."
+2,BOOK-11.1.1,,§11.1.1 Colour blindness,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/scales-colour.html#sec-colour-blindness,,"Some readers cannot tell certain colours apart. Prefer palettes designed for this (viridis, some ColorBrewer palettes) and do not rely on colour alone: add a second cue such as shape, direct labels or panels."
+2,BOOK-11.3.2,,§11.3.2 Hue and grey scales,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/scales-colour.html#hue-and-grey-scales,,"The default discrete palette picks evenly spaced hues; scale_fill_grey() and scale_colour_grey() use shades of gray, which print well."
+2,BOOK-11.3.4,,§11.3.4 Manual scales (colour),,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/scales-colour.html#sec-manual-colour,,"scale_colour_manual() and scale_fill_manual() let you choose the exact colour for each category with values =, ideally as a named vector."
+2,BOOK-11.7,,§11.7 Legend position,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/scales-colour.html#sec-legend-layout,,"Legend placement is set through the theme, for example theme(legend.position = ""bottom"") or ""none"" to remove it."
+2,BOOK-12.1,,§12.1 Size,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/scales-other.html#sec-scale-size,,"Size scales map values to point size. scale_size_area() makes area proportional to the value, so readers judge it correctly."
+2,BOOK-12.1.1,,§12.1.1 Radius size scales,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/scales-other.html#sec-radius-scaling,,"scale_radius() makes the radius proportional to the value, so area grows with the square and large values look exaggerated; use it only when that is intended."
+2,BOOK-12.2,,§12.2 Shape,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/scales-other.html#sec-scale-shape,,"The default shape palette has only six shapes; categories beyond that are dropped with a warning. With many categories, use colour or facets instead."
+2,BOOK-12.3,,§12.3 Line width,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/scales-other.html#sec-scale-linewidth,Older code uses size for lines; since ggplot2 3.4.0 size for lines is deprecated in favour of linewidth.,"Line thickness is its own aesthetic, linewidth, with its own scale (scale_linewidth(), whose range argument sets the thinnest and thickest lines)."
+2,BOOK-13.2,,§13.2 Building a plot,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/layers.html#building-a-plot,,A plot is built layer by layer: ggplot() creates the plot object and each + adds a component and returns a new plot. A saved plot does not change unless you assign the result back.
+2,BOOK-13.3,,§13.3 Data,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/layers.html#sec-data,,"Each layer can have its own data argument, for example a small summary table or a filtered subset drawn on top of the full data."
+2,BOOK-13.4,,§13.4 Aesthetic mappings,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/layers.html#sec-aes,,"aes() maps columns (unquoted names) to aesthetics. A quoted string inside aes() is treated as a constant value, not a column."
+2,BOOK-13.4.1,,§13.4.1 Specifying the aesthetics in the plot vs. in the layers,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/layers.html#sec-plots-and-layers,,Mappings in ggplot() apply to every layer (global); mappings in a geom apply only to that layer (local). A layer with different data needs its own aes() if the global columns are not in its data.
+2,BOOK-13.4.2,,§13.4.2 Setting vs. mapping,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/layers.html#sec-setting-mapping,,"Mapping (inside aes()) links a column to an aesthetic and creates a legend; setting (outside aes(), in the geom) gives every mark one fixed value, such as colour = ""blue"" or alpha = 0.4."
+2,BOOK-13.5,,§13.5 Geoms,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/layers.html#sec-geom,,"Geoms are the shapes that represent data: points, lines, bars, text and so on. Each geom understands a specific set of aesthetics."
+2,BOOK-13.6,,§13.6 Stats,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/layers.html#sec-stat,,"A stat transforms the data before drawing, for example counting rows (stat_count, the default for geom_bar) or binning. stat = ""identity"" uses the values as they are."
+2,BOOK-13.6.1,,§13.6.1 Generated variables,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/layers.html#sec-generated-variables,Older code uses ..count.. / ..prop.. notation; current ggplot2 uses after_stat().,"Stats create new variables such as count, prop and density; map them with after_stat(), for example aes(y = after_stat(prop))."
+2,BOOK-13.7,,§13.7 Position adjustments,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/layers.html#sec-position,,"Position adjustments resolve overlaps within a layer: position = ""stack"" (default for bars), ""dodge"" (side by side), ""fill"" (stack to 100%, showing shares) and ""jitter"" for points."
+2,BOOK-14.1.3,,§14.1.3 Fundamental scale types,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/scales-guides.html#fundamental-scale-types,,"Scales are continuous, discrete or binned. A continuous scale (such as scale_fill_gradient) given a categorical column raises a discrete-vs-continuous error; choose a scale that matches the column type."
+2,BOOK-14.2,,§14.2 Scale names,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/scales-guides.html#sec-scale-names,,"Axis and legend titles are scale names; set them with labs(x =, y =, colour =, fill =) or the name argument of a scale. labs() also sets title and subtitle."
+2,BOOK-14.7.1,,§14.7.1 Merging legends,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/scales-guides.html#sec-sub-layers-legends,,"When two aesthetics map the same column with the same title, ggplot2 merges them into one legend; different titles produce two legends."
+2,BOOK-15.1,,§15.1 Linear coordinate systems,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/coord.html#sec-cartesian,,The coordinate system combines the two position scales into a 2D frame and draws axes; linear coordinates keep straight lines straight.
+2,BOOK-15.1.1,,§15.1.1 Zooming into a plot with coord_cartesian(),,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/coord.html#zooming-into-a-plot-with-coord_cartesian,,"coord_cartesian(xlim =, ylim =) zooms the view without removing data, so statistics and bars are unchanged, unlike scale limits."
+2,BOOK-15.1.2,,§15.1.2 Flipping the axes with coord_flip(),,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/coord.html#sec-coord-flip,,Horizontal bars help long category names. Swapping x and y in aes() now does this directly; coord_flip() is the older approach and still works.
+2,BOOK-15.1.3,,§15.1.3 Equal scales with coord_fixed(),,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/coord.html#equal-scales-with-coord_fixed,,"coord_fixed() fixes the ratio between units on x and y, so one unit has the same length on both axes when the variables share units."
+2,BOOK-15.2.1,,§15.2.1 Transformations with coord_trans(),,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/coord.html#transformations-with-coord_trans,coord_trans() was renamed coord_transform() in ggplot2 4.0.0; the book still uses the old name.,"Transforming the coordinate system happens after statistics are computed, unlike a scale transformation, which happens before; the shapes of geoms change too."
+2,BOOK-15.2.2,,§15.2.2 Polar coordinates with coord_polar(),,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/coord.html#polar-coordinates-with-coord_polar,,"There is no geom_pie: a pie chart is a single stacked bar drawn in polar coordinates (coord_polar(theta = ""y"")). Readers compare angles less accurately than lengths."
+2,BOOK-16.1,,§16.1 Facet wrap,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/facet.html#sec-facet-wrap,,facet_wrap(~var) or facet_wrap(vars(var)) makes one panel per value and wraps them into rows; nrow and ncol control the layout. A bare column name without ~ or vars() is an error.
+2,BOOK-16.2,,§16.2 Facet grid,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/facet.html#facet-grid,,"facet_grid(rows = vars(a), cols = vars(b)) lays panels out by two columns, so you can compare across a row and down a column."
+2,BOOK-16.3,,§16.3 Controlling scales,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/facet.html#sec-controlling-scales,,"By default panels share axes (fixed), which compares sizes. scales = ""free"", ""free_x"" or ""free_y"" lets each panel have its own range, which compares shapes but hides size differences."
+2,BOOK-16.4,,§16.4 Missing faceting variables,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/facet.html#sec-missing-faceting-columns,,"If a layer's data lacks the faceting column, that layer is drawn in every panel; add the column to the layer's data to show it in one panel only."
+2,BOOK-16.5,,§16.5 Grouping vs. faceting,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/facet.html#sec-group-vs-facet,,"Colour puts groups on one panel, good for comparing them closely when there are few; facets separate groups, better when there are many or they overlap."
+2,BOOK-16.6,,§16.6 Continuous variables,,"ggplot2 book, 3rd ed. (card written for this KB)",https://ggplot2-book.org/facet.html#sec-continuous-variables,,"To facet by a continuous column, first cut it into groups with cut_interval(), cut_width() or cut_number()."
+3,REF-geom_point,,geom_point(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/geom_point.html,,"Draws one point per row. Needs x and y; also understands colour, fill (for shapes 21-25), shape, size, stroke and alpha. Set a fixed value outside aes(), map a column inside aes()."
+3,REF-geom_jitter,,geom_jitter(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/geom_jitter.html,,"Shorthand for geom_point(position = ""jitter""): adds small random noise so points on the same value separate. width and height control how far points move; keep them small so values are not misread."
+3,REF-geom_bar,,"geom_bar(), geom_col()",,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/geom_bar.html,,"geom_bar() counts the rows in each category (stat_count) and needs only x (or y); geom_col() draws heights you already have and needs both x and y. fill is the inside of the bar, colour the outline. Bars stack by default (position = ""stack"")."
+3,REF-geom_histogram,,"geom_histogram(), geom_freqpoly()",,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/geom_histogram.html,,"Bin one continuous variable and count rows per bin; a histogram uses bars, a frequency polygon uses lines. Without bins or binwidth, ggplot2 uses 30 bins and prints a message suggesting a better binwidth."
+3,REF-geom_path,,"geom_path(), geom_line(), geom_step()",,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/geom_path.html,,"geom_path() joins points in the order of the rows, geom_line() in the order of x, geom_step() as a staircase. One line is drawn per group; with a discrete x, set group = to get lines. Line thickness is linewidth."
+3,REF-geom_boxplot,,geom_boxplot(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/geom_boxplot.html,,"Shows each group's median, quartiles and whiskers, with outlying points marked. Usually a discrete x and a continuous y. Scale limits that drop data change the boxes; zoom with coord_cartesian() instead."
+3,REF-geom_violin,,geom_violin(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/geom_violin.html,In ggplot2 4.0 the draw_quantiles argument is deprecated in favour of a quantiles setting.,"A mirrored density curve for each group, useful for comparing distribution shapes side by side."
+3,REF-geom_density,,geom_density(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/geom_density.html,,"A smoothed version of a histogram (kernel density). adjust changes how smooth the curve is; map a group to colour or fill to compare groups, with alpha to see overlaps."
+3,REF-geom_smooth,,geom_smooth(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/geom_smooth.html,,"Adds a fitted trend line and, by default, a gray confidence band (se = TRUE; turn off with se = FALSE). method chooses the model, e.g. method = ""lm"" for a straight line; without it ggplot2 picks one and prints a message. It runs stat_smooth()."
+3,REF-geom_linerange,,"geom_pointrange(), geom_errorbar(), geom_linerange(), geom_crossbar()",,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/geom_linerange.html,"geom_errorbarh() is deprecated in ggplot2 4.0; use geom_errorbar(orientation = ""y"").","Draw a range for each x: these need ymin and ymax (pointrange and crossbar also y for the centre). Use them with a summary table (mean, mean - se, mean + se) or with stat_summary(). Say in the axis title what the range is (se, sd or interval)."
+3,REF-geom_ribbon,,"geom_ribbon(), geom_area()",,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/geom_ribbon.html,,geom_ribbon() fills the band between ymin and ymax along a continuous x (a range around a line); geom_area() fills from 0 up to y and stacks by default.
+3,REF-geom_text,,"geom_text(), geom_label()",,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/geom_text.html,In ggplot2 4.0 geom_label() uses linewidth for the box outline (replacing label.size).,"Write text at x, y; needs the label aesthetic. A label layer often uses its own small data (e.g. group means). vjust/hjust and nudge_x/nudge_y move labels; check_overlap = TRUE skips labels that would overlap. geom_label() adds a box."
+3,REF-geom_tile,,"geom_tile(), geom_rect(), geom_raster()",,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/geom_tile.html,,"Rectangles: geom_tile() by centre (x, y) with width and height, geom_rect() by corners (xmin, xmax, ymin, ymax), geom_raster() as a fast equal-size grid."
+3,REF-geom_polygon,,geom_polygon(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/geom_polygon.html,,Draws filled shapes from points in row order; use group to draw several polygons.
+3,REF-geom_abline,,"geom_hline(), geom_vline(), geom_abline()",,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/geom_abline.html,,"Reference lines: horizontal at yintercept, vertical at xintercept, or a line with slope and intercept. A reference line appears in every facet unless its data includes the facet column."
+3,REF-stat_identity,,stat_identity(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/stat_identity.html,,"The identity stat leaves the data unchanged: values are drawn as they are, with no counting, binning or smoothing. geom_bar(stat = ""identity"") is the same as geom_col()."
+3,REF-theme_basics,,theme(): legend position and axis-text angle (basics only),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/theme.html,,"theme() controls non-data parts of a plot. Two settings are in scope here: theme(legend.position = ""bottom"") (or ""top"", ""none"") and theme(axis.text.x = element_text(angle = 45, hjust = 1)) to tilt crowded axis labels. Say when a solution uses theme(), and mention alternatives such as horizontal bars or guide_axis(). Fonts and full theming are outside this tutor."
+3,REF-guide_axis,,guide_axis(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/guide_axis.html,,"Controls how an axis is drawn through its scale: scale_x_discrete(guide = guide_axis(angle = 45)) tilts labels, guide_axis(n.dodge = 2) staggers them on two rows. Same result as tilting through theme(), without using theme()."
+3,REF-stat_summary,,stat_summary(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/stat_summary.html,,"Computes a summary of y for each x and draws it (by default a pointrange). With no summary function it uses mean_se() (mean plus or minus one standard error) and prints a message; choose fun.data = mean_se, mean_cl_normal or median_hilow, or fun, fun.min, fun.max."
+3,REF-after_stat,,after_stat(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/aes_eval.html,"Replaces the old ..prop.. / ..count.. notation, which warns since ggplot2 3.4.0.","Maps a variable that a stat computes, e.g. aes(y = after_stat(prop), group = 1) or aes(y = after_stat(density))."
+3,REF-position_stack,,"position_stack(), position_fill()",,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/position_stack.html,,"Stacking puts groups on top of each other; position = ""fill"" also rescales every bar to 1, so each bar shows shares of its own total (which total depends on what is on the axis)."
+3,REF-position_dodge,,position_dodge(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/position_dodge.html,,"Places groups side by side instead of stacking: position = ""dodge"" (or position_dodge(preserve = ""single"") to keep bar widths equal)."
+3,REF-coord_cartesian,,coord_cartesian(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/coord_cartesian.html,,"Zooms with xlim/ylim without removing data, so statistics and bars are unchanged (unlike scale limits). expand = FALSE removes the padding at the edges."
+3,REF-coord_flip,,coord_flip(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/coord_flip.html,,"Swaps the x and y axes. Most geoms now orient themselves when you put the category on y, so coord_flip() is rarely needed."
+3,REF-coord_polar,,"coord_polar(), coord_radial()",,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/coord_polar.html,,"Polar coordinates: with theta = ""y"", a single stacked bar becomes a pie chart. coord_radial() is a newer, more flexible version."
+3,REF-coord_fixed,,coord_fixed(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/coord_fixed.html,,Fixes the ratio of units on y to x (ratio = 1: one unit has the same length on both axes).
+3,REF-coord_transform,,coord_transform(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/coord_transform.html,coord_trans() was renamed coord_transform() in ggplot2 4.0.0 and now warns.,"Transforms the coordinate system after statistics are computed (unlike a scale transformation, which happens before)."
+3,REF-scale_continuous,,"scale_x_continuous(), scale_y_continuous(), scale_x_log10()",,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/scale_continuous.html,The argument trans = was renamed transform = in ggplot2 3.5.0; old code still runs without a warning.,"Position scales set name, breaks, labels (e.g. scales::percent), limits and transformation. Values outside limits are removed with a warning. scale_x_log10() is the log shortcut; log scales cannot show zero or negative values."
+3,REF-scale_manual,,"scale_colour_manual(), scale_fill_manual()",,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/scale_manual.html,,"Choose the exact colour for each category with values =, ideally a named vector so colours stay with their categories."
+3,REF-scale_viridis,,"scale_colour_viridis_d(), scale_fill_viridis_d()",,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/scale_viridis.html,,"Viridis palettes are designed to stay distinguishable for common colour-vision deficiencies and in grayscale; _d for discrete, _c for continuous."
+3,REF-scale_grey,,"scale_fill_grey(), scale_colour_grey()",,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/scale_grey.html,,Shades of gray for printing; start and end set the darkest and lightest shade.
+3,REF-scale_size,,"scale_size_area(), scale_radius(), scale_size()",,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/scale_size.html,,"scale_size_area() makes area proportional to the value (0 has size 0); scale_radius() makes the radius proportional, which exaggerates large values."
+3,REF-scale_linewidth,,scale_linewidth(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/scale_linewidth.html,Lines used size before ggplot2 3.4.0.,"Maps values to line thickness; range = c(thinnest, thickest). The default range (about 1 to 6) caps the drawn ratio, so set the range to match the data's ratio for honest widths."
+3,REF-facet_wrap,,facet_wrap(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/facet_wrap.html,,"One panel per value of a variable, wrapped into rows: facet_wrap(~var) or facet_wrap(vars(var)). nrow/ncol set the layout; scales = ""free"", ""free_x"" or ""free_y"" lets panels have their own ranges."
+3,REF-facet_grid,,facet_grid(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/facet_grid.html,,"Panels in a grid by two variables: facet_grid(rows = vars(a), cols = vars(b)). Panels in a row share y, panels in a column share x."
+3,REF-labs,,labs(),,ggplot2 4.0.3 reference (card written for this KB),https://ggplot2.tidyverse.org/reference/labs.html,,"Sets the title, subtitle, caption, alt text and the titles of each aesthetic (x, y, colour, fill, size, ...)."
